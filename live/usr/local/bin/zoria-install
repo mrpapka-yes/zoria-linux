@@ -67,6 +67,8 @@ apply_zoria() {
     cp -rT --preserve=mode --remove-destination "$SHARE/overlay" "$TARGET"
     cp --remove-destination "$SHARE/os-release" "$TARGET/etc/os-release"
 
+    ln -sfn /usr/bin/fastfetch "$TARGET/usr/local/bin/neofetch"
+
     say "Вмикаю служби"
     arch-chroot "$TARGET" systemctl disable sddm gdm lightdm 2>/dev/null || true
     arch-chroot "$TARGET" systemctl enable --force plasmalogin.service

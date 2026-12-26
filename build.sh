@@ -26,6 +26,10 @@ cp -r "$ROOT/live/." "$FS/"
 mkdir -p "$FS/usr/local/share/zoria"
 cp -r "$ROOT/overlay" "$ROOT/packages" "$FS/usr/local/share/zoria/"
 
+# neofetch = fastfetch
+mkdir -p "$FS/usr/local/bin"
+ln -sf /usr/bin/fastfetch "$FS/usr/local/bin/neofetch"
+
 # Служби: NetworkManager замість networkd + iwd з releng
 SYSD=$FS/etc/systemd/system
 find "$SYSD" \( -name 'systemd-networkd*' -o -name 'iwd.service' -o -name 'sshd.service' \

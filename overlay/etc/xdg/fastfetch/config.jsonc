@@ -1,0 +1,77 @@
+{
+  "logo": {
+    "type": "file",
+    "source": "/etc/xdg/fastfetch/zoria.txt",
+    "color": {
+      "1": "38;2;255;217;168",
+      "2": "38;2;240;136;140"
+    },
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 3
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "38;2;240;136;140",
+      "title": "38;2;250;166;118"
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    {
+      "type": "custom",
+      "format": "✦ Zoria Linux"
+    },
+    {
+      "type": "kernel",
+      "key": "ядро   "
+    },
+    {
+      "type": "uptime",
+      "key": "працює "
+    },
+    {
+      "type": "packages",
+      "key": "пакети "
+    },
+    {
+      "type": "shell",
+      "key": "shell  "
+    },
+    {
+      "type": "de",
+      "key": "DE     "
+    },
+    {
+      "type": "wm",
+      "key": "вікна  "
+    },
+    {
+      "type": "terminal",
+      "key": "термінал"
+    },
+    {
+      "type": "cpu",
+      "key": "CPU    "
+    },
+    {
+      "type": "gpu",
+      "key": "GPU    "
+    },
+    {
+      "type": "memory",
+      "key": "ОЗП    "
+    },
+    {
+      "type": "disk",
+      "key": "диск   ",
+      "folders": "/"
+    },
+    "break",
+    "colors"
+  ]
+}
