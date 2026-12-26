@@ -1,0 +1,12 @@
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+magiclampEnabled=true
+squashEnabled=false
+
+[Windows]
+Placement=Centered
+
+[org.kde.kdecoration2]
+ButtonsOnLeft=
+ButtonsOnRight=IAX

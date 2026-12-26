@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Готує користувача live-сеансу. Виконується лише з USB.
+set -euo pipefail
+
+sed -i -E 's/^#(uk_UA\.UTF-8 UTF-8|en_US\.UTF-8 UTF-8)/\1/' /etc/locale.gen
+locale-gen
+echo 'LANG=uk_UA.UTF-8' > /etc/locale.conf
+
+id live &>/dev/null || useradd -m -G wheel -s /bin/bash live
+passwd -d live
+install -m 440 /dev/stdin /etc/sudoers.d/10-live <<< 'live ALL=(ALL:ALL) NOPASSWD: ALL'
+
+install -d /etc/plasmalogin.conf.d
+printf '[Autologin]\nUser=live\nSession=plasma.desktop\n' > /etc/plasmalogin.conf.d/autologin.conf
+# Головний файл має пріоритет над conf.d, тому дописуємо і туди
+printf '\n[Autologin]\nUser=live\nSession=plasma.desktop\n' >> /etc/plasmalogin.conf
+
+rm -f /etc/os-release
+cp /usr/local/share/zoria/os-release /etc/os-release
+
+install -d -o live -g live /home/live/Desktop
+install -m 755 -o live -g live /usr/share/applications/zoria-install.desktop /home/live/Desktop/
+
+# Не блокувати екран у live-сеансі
+install -d -o live -g live /home/live/.config
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /home/live/.config/kscreenlockerrc
+chown live:live /home/live/.config/kscreenlockerrc

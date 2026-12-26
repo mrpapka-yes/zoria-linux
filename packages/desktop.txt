@@ -1,0 +1,59 @@
+# Пакети для live-образу та встановленої системи
+
+# Плазма
+plasma-meta
+plasma-login-manager
+dolphin
+konsole
+kate
+ark
+spectacle
+gwenview
+okular
+kcalc
+ffmpegthumbs
+kdegraphics-thumbnailers
+xdg-desktop-portal-kde
+flatpak
+
+# Звук, відео, графіка
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+qt6-multimedia-ffmpeg
+mesa
+vulkan-radeon
+vulkan-intel
+intel-media-driver
+
+# Мережа та пристрої
+networkmanager
+bluez
+bluez-utils
+pciutils
+
+# Плавність і енергія
+zram-generator
+power-profiles-daemon
+earlyoom
+
+# Вигляд
+inter-font
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk
+papirus-icon-theme
+
+# Програми
+firefox
+firefox-i18n-uk
+haruna
+fastfetch
+spice-vdagent
+
+# Звук на ноутбуках і друк
+sof-firmware
+cups

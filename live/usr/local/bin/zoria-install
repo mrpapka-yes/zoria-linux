@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Інсталятор Zoria: archinstall ставить базу, далі накладаємо оформлення та пакети.
+#   zoria-install          повне встановлення
+#   zoria-install --apply  лише донакласти Zoria на вже встановлений Arch
+set -Eeuo pipefail
+
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
+SHARE=${ZORIA_SHARE:-/usr/local/share/zoria}
+TARGET=${ZORIA_TARGET:-/mnt/archinstall}
+
+say()  { printf '\n\033[1;35m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
+die()  { printf '\n\033[1;31mПомилка:\033[0m %s\n' "$*" >&2; exit 1; }
+trap 'die "крок у рядку $LINENO не вдався. Після виправлення запустіть: sudo zoria-install --apply"' ERR
+
+packages() { sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$@"; }
+
+check_network() {
+    curl -fsI --max-time 15 https://archlinux.org >/dev/null \
+        || die "немає інтернету. Підключіться через значок мережі внизу або вгорі екрана."
+}
+
+mount_target() {
+    mountpoint -q "$TARGET" && return 0
+    say "Встановлену систему не змонтовано. Оберіть її кореневий розділ:"
+    lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS
+    local part
+    read -rp "Розділ (наприклад /dev/nvme0n1p2): " part
+    [[ -b $part ]] || die "такого розділу немає: $part"
+    mkdir -p "$TARGET"
+    if [[ $(lsblk -no FSTYPE "$part") == btrfs ]]; then
+        mount -o subvol=@ "$part" "$TARGET" 2>/dev/null || mount "$part" "$TARGET"
+    else
+        mount "$part" "$TARGET"
+    fi
+    [[ -f $TARGET/etc/fstab ]] || die "на $part немає встановленої системи"
+    mount --fstab "$TARGET/etc/fstab" --target-prefix "$TARGET" -a
+}
+
+apply_zoria() {
+    [[ -f $TARGET/etc/arch-release ]] || die "у $TARGET немає Arch Linux"
+
+    local list=()
+    mapfile -t list < <(packages "$SHARE/packages/desktop.txt" "$SHARE/packages/installed-only.txt")
+
+    # NVIDIA: nvidia-open підтримує Turing (GTX 16xx, RTX 20xx) і новіші
+    local gpu
+    gpu=$(lspci -nn | grep -Ei 'vga|3d controller|display' || true)
+    if grep -qi nvidia <<< "$gpu"; then
+        if grep -Eq '\b(TU|GA|AD|GB)[0-9]{3}' <<< "$gpu"; then
+            say "Знайдено NVIDIA: додаю nvidia-open"
+            list+=(nvidia-open-dkms nvidia-utils)
+            local k
+            for k in linux linux-zen linux-lts linux-hardened; do
+                arch-chroot "$TARGET" pacman -Qq "$k" &>/dev/null && list+=("$k-headers")
+            done
+        else
+            say "Стара відеокарта NVIDIA: лишаю вільний драйвер nouveau"
+        fi
+    fi
+
+    say "Встановлюю пакети (це найдовший крок)"
+    arch-chroot "$TARGET" pacman -Syu --needed --noconfirm "${list[@]}"
+
+    say "Накладаю оформлення та налаштування"
+    # після пакетів, щоб pacman не натрапив на чужі файли
+    cp -rT --preserve=mode --remove-destination "$SHARE/overlay" "$TARGET"
+    cp --remove-destination "$SHARE/os-release" "$TARGET/etc/os-release"
+
+    say "Вмикаю служби"
+    arch-chroot "$TARGET" systemctl disable sddm gdm lightdm 2>/dev/null || true
+    arch-chroot "$TARGET" systemctl enable --force plasmalogin.service
+    arch-chroot "$TARGET" systemctl enable NetworkManager.service bluetooth.service \
+        power-profiles-daemon.service earlyoom.service fstrim.timer cups.socket
+    arch-chroot "$TARGET" systemctl set-default graphical.target
+    arch-chroot "$TARGET" flatpak remote-add --if-not-exists flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo \
+        || say "Flathub не додано, це можна зробити пізніше в Discover"
+}
+
+main() {
+    check_network
+    if [[ ${1:-} != --apply ]]; then
+        cat <<'EOF'
+
+  ✦ Встановлення Zoria Linux
+
+  Зараз відкриється archinstall. У ньому:
+    1. Disk configuration — оберіть диск (УВАГА: вибраний диск/розділ буде стерто!)
+    2. Authentication — створіть користувача з правами sudo
+    3. Timezone — Europe/Kyiv, Locales — uk_UA
+    4. Profile — нічого не обирайте, Kernels — залиште linux-zen
+    5. Install
+
+  Коли archinstall завершить: оберіть "Exit archinstall", НЕ "Reboot".
+  Тоді Zoria додасть оформлення і програми.
+
+EOF
+        local answer
+        read -rp "Продовжити? [т/Н] " answer
+        [[ $answer =~ ^([тТyY]) ]] || exit 0
+        archinstall --config "$SHARE/archinstall.json" --mountpoint "$TARGET"
+    fi
+    mount_target
+    apply_zoria
+    say "Готово! Вийміть флешку і перезавантажтеся: reboot"
+}
+
+main "$@"

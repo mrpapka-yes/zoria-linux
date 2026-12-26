@@ -1,0 +1,3 @@
+# Лише у встановленій системі (щоб ISO не був завеликим)
+libreoffice-fresh
+libreoffice-fresh-uk

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Zoria
+Name[uk]=Встановити Зорю
+Icon=zoria
+Exec=konsole --hold -e sudo /usr/local/bin/zoria-install
+Terminal=false
+Categories=System;
